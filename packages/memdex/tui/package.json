@@ -1,0 +1,13 @@
+{
+  "name": "@memdex/tui-internal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "bun run src/cli.ts --demo",
+    "test": "bun test src"
+  },
+  "dependencies": {
+    "@opentui/core": "^0.3.0"
+  }
+}

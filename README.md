@@ -128,6 +128,7 @@ Memdex also needs the external tools it orchestrates:
 
 - Node.js 20+
 - Bun 1.2+ for local development and package builds
+- Bun on `PATH` for `memdex tui`
 - `git`
 - `rg` for local line verification
 - `repomix` or `npx repomix`
@@ -165,6 +166,12 @@ From this monorepo checkout, prefix commands with `bun run memdex --`:
 
 ```bash
 bun run memdex -- ask --repo /path/to/repo "Where is retry/backfill documented?"
+```
+
+Open the human TUI for a bound NotebookLM notebook:
+
+```bash
+memdex tui --repo /path/to/repo
 ```
 
 First broad upload is blocked by default. Review `.memdex/config.json`, then
@@ -276,6 +283,8 @@ terms and for uploading only content they are allowed to process in NotebookLM.
 memdex --help
 memdex ask --help
 memdex locate --help
+memdex tui --repo /path/to/repo
+memdex tui --demo
 memdex status --repo /path/to/repo
 memdex pack --repo /path/to/repo --dry-run --include-files
 memdex ensure --repo /path/to/repo --yes
@@ -288,6 +297,7 @@ memdex temp-source list --repo /path/to/repo
 ```bash
 memdex ask [--repo <repo> | --repo-worktree <branch>] [--yes] [--force-refresh] [--json] [--verbose] <question>
 memdex locate [--repo <repo> | --repo-worktree <branch>] [--yes] [--force-refresh] [--include-provider-answer] [--json] [--verbose] <query>
+memdex tui [--repo <repo>] [--notebook <id>] [--profile <name>] [--demo] [--smoke]
 memdex init [--repo <repo>] [--notebook-id <id>] [--project-name <name>] [--create-notebook] [--reuse-existing-notebook] [--include <specs>] [--force]
 memdex status [--repo <repo>] [--json]
 memdex pack [--repo <repo>] [--set-id <id>] [--dry-run] [--include-files] [--json]
@@ -298,13 +308,15 @@ memdex temp-source list [--repo <repo>] [--kind <kind>] [--json]
 memdex temp-source cleanup [--repo <repo>] [--kind <kind>] [--set-id <id>] [--expired] [--include-untracked-prefix] --yes [--json]
 ```
 
-`ask` and `locate` are the agent path. `status`, `pack`, `ensure`, `refresh`,
-and `temp-source` are maintenance commands.
+`ask` and `locate` are the agent path. `tui` is the human inspection path for
+the configured NotebookLM notebook. `status`, `pack`, `ensure`, `refresh`, and
+`temp-source` are maintenance commands.
 
 ## Repository Layout
 
 ```text
 packages/memdex/        npm package and CLI implementation
+packages/memdex/tui/    Human NotebookLM-backed terminal UI
 skills/memdex/          Agent skill for project retrieval
 skills/notebooklm/      Supporting NotebookLM automation guidance
 docs/                   Design notes and release docs
@@ -325,6 +337,7 @@ is bundled with Bun for npm packaging. Provider, packaging, and search work
 happens through subprocess calls to external tools.
 
 CI and npm publishing are documented in [docs/release.md](docs/release.md).
+TUI usage is documented in [docs/tui.md](docs/tui.md).
 
 ## Acknowledgements
 

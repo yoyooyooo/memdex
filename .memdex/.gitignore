@@ -1,0 +1,5 @@
+state.local.json
+state.local.*.json
+pending-upload.local.json
+cache/
+*.lock

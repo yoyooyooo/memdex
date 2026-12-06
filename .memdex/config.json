@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "project": {
+    "name": "memdex"
+  },
+  "provider": "notebooklm",
+  "notebooklm": {
+    "notebook_id": "d7a4af3d-6d49-429d-b773-2620e36f8ab7",
+    "notebook_title_prefix": "memdex",
+    "notebook_title": "memdex:memdex",
+    "source_title_prefix": "memdex",
+    "wait_after_upload": true,
+    "upload_parallelism": 4,
+    "wait_parallelism": 8,
+    "delete_parallelism": 4
+  },
+  "bundle": {
+    "tool": "repomix",
+    "mode": "chunked",
+    "include": [
+      "src",
+      "crates",
+      "packages",
+      "apps",
+      "bins",
+      "docs",
+      "scripts",
+      "tests",
+      "xtask",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "README.md",
+      "Cargo.toml",
+      "package.json",
+      "justfile"
+    ],
+    "output": ".memdex/cache/{prefix}-{timestamp}.txt",
+    "style": "",
+    "compress": false,
+    "target_chunk_bytes": 524288,
+    "max_chunk_bytes": 900000,
+    "source_title_template": "{prefix}--{set}--{group}--{chunk}--{hash}.md",
+    "groups": [
+      {
+        "id": "docs",
+        "include": [
+          "AGENTS.md",
+          "CLAUDE.md",
+          "README.md",
+          "docs/**"
+        ]
+      },
+      {
+        "id": "apps",
+        "include": [
+          "apps/**"
+        ]
+      },
+      {
+        "id": "packages",
+        "include": [
+          "packages/**"
+        ]
+      },
+      {
+        "id": "src",
+        "include": [
+          "src/**",
+          "crates/**",
+          "bins/**",
+          "xtask/**"
+        ]
+      },
+      {
+        "id": "tests",
+        "include": [
+          "tests/**",
+          "testdata/**"
+        ]
+      },
+      {
+        "id": "scripts",
+        "include": [
+          "scripts/**"
+        ]
+      }
+    ],
+    "default_group": {
+      "enabled": true,
+      "id": "misc"
+    }
+  },
+  "refresh": {
+    "auto": true,
+    "mode": "replace",
+    "check_ttl_seconds": 300,
+    "min_upload_interval_seconds": 900,
+    "max_staleness_seconds": 86400,
+    "keep_previous_sources": 0,
+    "delete_previous_after_success": true
+  },
+  "safety": {
+    "require_user_approval_first_upload": true,
+    "never_upload": [
+      ".env*",
+      "**/.env*",
+      ".git/**",
+      "**/.git/**",
+      "node_modules/**",
+      "**/node_modules/**",
+      "target/**",
+      "**/target/**",
+      "dist/**",
+      "**/dist/**",
+      "build/**",
+      "**/build/**",
+      "coverage/**",
+      "**/coverage/**",
+      ".next/**",
+      "**/.next/**",
+      ".generated/**",
+      "**/.generated/**",
+      "public/**",
+      "**/public/**",
+      "*.png",
+      "**/*.png",
+      "*.jpg",
+      "**/*.jpg",
+      "*.jpeg",
+      "**/*.jpeg",
+      "*.gif",
+      "**/*.gif",
+      "*.webp",
+      "**/*.webp",
+      "*.svg",
+      "**/*.svg",
+      "*.ico",
+      "**/*.ico",
+      "*.otf",
+      "**/*.otf",
+      "*.ttf",
+      "**/*.ttf",
+      "*.woff",
+      "**/*.woff",
+      "*.woff2",
+      "**/*.woff2",
+      "*.mp4",
+      "**/*.mp4",
+      "*.mov",
+      "**/*.mov",
+      "*.zip",
+      "**/*.zip",
+      "*.tar",
+      "**/*.tar",
+      "*.gz",
+      "**/*.gz"
+    ]
+  },
+  "retrieval": {
+    "line_numbers_require_local_verify": true,
+    "max_local_matches": 80
+  }
+}

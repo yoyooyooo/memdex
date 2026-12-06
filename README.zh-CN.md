@@ -119,6 +119,7 @@ Memdex 还需要它编排的外部工具：
 
 - Node.js 20+
 - Bun 1.2+，用于本地开发和 package build
+- 运行 `memdex tui` 时需要 `PATH` 里有 Bun
 - `git`
 - `rg`，用于本地行号校验
 - `repomix` 或 `npx repomix`
@@ -156,6 +157,12 @@ memdex locate --repo /path/to/repo "invoice export retry command"
 
 ```bash
 bun run memdex -- ask --repo /path/to/repo "Where is retry/backfill documented?"
+```
+
+打开绑定 NotebookLM 笔记的人用 TUI：
+
+```bash
+memdex tui --repo /path/to/repo
 ```
 
 首次 broad upload 默认被阻止。先检查 `.memdex/config.json`，再显式授权：
@@ -257,6 +264,8 @@ NotebookLM。Google 可能随时改变 NotebookLM 行为、限制、认证或内
 memdex --help
 memdex ask --help
 memdex locate --help
+memdex tui --repo /path/to/repo
+memdex tui --demo
 memdex status --repo /path/to/repo
 memdex pack --repo /path/to/repo --dry-run --include-files
 memdex ensure --repo /path/to/repo --yes
@@ -269,6 +278,7 @@ memdex temp-source list --repo /path/to/repo
 ```bash
 memdex ask [--repo <repo> | --repo-worktree <branch>] [--yes] [--force-refresh] [--json] [--verbose] <question>
 memdex locate [--repo <repo> | --repo-worktree <branch>] [--yes] [--force-refresh] [--include-provider-answer] [--json] [--verbose] <query>
+memdex tui [--repo <repo>] [--notebook <id>] [--profile <name>] [--demo] [--smoke]
 memdex init [--repo <repo>] [--notebook-id <id>] [--project-name <name>] [--create-notebook] [--reuse-existing-notebook] [--include <specs>] [--force]
 memdex status [--repo <repo>] [--json]
 memdex pack [--repo <repo>] [--set-id <id>] [--dry-run] [--include-files] [--json]
@@ -279,13 +289,14 @@ memdex temp-source list [--repo <repo>] [--kind <kind>] [--json]
 memdex temp-source cleanup [--repo <repo>] [--kind <kind>] [--set-id <id>] [--expired] [--include-untracked-prefix] --yes [--json]
 ```
 
-`ask` 和 `locate` 是 agent 路径。`status`、`pack`、`ensure`、`refresh` 和
-`temp-source` 是维护命令。
+`ask` 和 `locate` 是 agent 路径。`tui` 是人查看和操作已绑定 NotebookLM 笔记的
+路径。`status`、`pack`、`ensure`、`refresh` 和 `temp-source` 是维护命令。
 
 ## 仓库结构
 
 ```text
 packages/memdex/        npm package 和 CLI 实现
+packages/memdex/tui/    NotebookLM-backed 人用终端 UI
 skills/memdex/          项目检索 agent skill
 skills/notebooklm/      NotebookLM 自动化辅助说明
 docs/                   设计说明和发布文档
@@ -305,6 +316,7 @@ CLI 使用 TypeScript 实现，通过 Commander 组织命令面，并用 Bun 打
 npm 发布。Provider、打包和搜索能力仍通过 subprocess 调用外部工具完成。
 
 CI 和 npm 发布流程见 [docs/release.md](docs/release.md)。
+TUI 使用说明见 [docs/tui.md](docs/tui.md)。
 
 ## 致谢
 

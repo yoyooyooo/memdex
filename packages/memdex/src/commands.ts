@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import {
@@ -12,9 +13,12 @@ import {
   iso,
   loadConfig,
   loadState,
+  notebooklmCmd,
   output,
+  packageRoot,
   removeFileQuiet,
   sha256File,
+  shellQuote,
   slugify,
   uninitializedStatus,
   writeJson,
@@ -209,6 +213,69 @@ export function printLocateResult(result: JsonObject, opts: CommandOptions): voi
 
 export async function cmdLocate(query: string, opts: CommandOptions): Promise<void> {
   printLocateResult(await locate(await resolveRepoOption(opts, "locate", query), query, { forceRefresh: opts.forceRefresh, yes: opts.yes, json: opts.json, includeProviderAnswer: opts.includeProviderAnswer, reuseOnly: Boolean(opts.repoWorktree) && !opts.forceRefresh }), opts);
+}
+
+export async function cmdTui(opts: CommandOptions): Promise<void> {
+  await runTuiProcess(buildTuiArgv(opts), opts.demo ? undefined : notebooklmCmd());
+}
+
+export function buildTuiArgv(opts: CommandOptions): string[] {
+  const argv: string[] = [];
+  const notebook = String(opts.notebook || "").trim();
+  if (opts.demo) {
+    argv.push("--demo");
+  } else {
+    const repo = resolve(String(opts.repo || "."));
+    const notebookIdValue = notebook || configuredNotebookId(repo);
+    if (!notebook || existsSync(configPath(repo))) {
+      argv.push("--repo", repo);
+    }
+    argv.push("--notebook", notebookIdValue);
+  }
+  if (opts.smoke) argv.push("--smoke");
+  if (opts.profile) argv.push("--profile", String(opts.profile));
+  if (opts.cache === false) argv.push("--no-cache");
+  if (opts.cacheTtlSeconds) argv.push("--cache-ttl-seconds", String(opts.cacheTtlSeconds));
+  if (opts.repoRefreshSeconds) argv.push("--repo-refresh-seconds", String(opts.repoRefreshSeconds));
+  if (opts.width) argv.push("--width", String(opts.width));
+  if (opts.height) argv.push("--height", String(opts.height));
+  return argv;
+}
+
+function configuredNotebookId(repo: string): string {
+  const [config] = loadConfig(repo, "tui");
+  const value = String(config.notebooklm?.notebook_id || "").trim();
+  if (!value) {
+    die(`notebooklm.notebook_id missing in config. Run ${commandLine(repo, "init", "--create-notebook")} or pass --notebook <id>.`);
+  }
+  return value;
+}
+
+function runTuiProcess(argv: string[], notebookCommand: string[] | undefined): Promise<void> {
+  const script = join(packageRoot, "tui/src/cli.ts");
+  return new Promise((resolveDone, reject) => {
+    const child = spawn("bun", [script, ...argv], {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        ...(notebookCommand ? { NOTEBOOKLM_BIN: notebookCommand.map(shellQuote).join(" ") } : {}),
+      },
+    });
+    child.on("error", (error: any) => {
+      if (error.code === "ENOENT") {
+        reject(new Error("memdex tui requires Bun on PATH because OpenTUI runs through Bun."));
+        return;
+      }
+      reject(error);
+    });
+    child.on("close", (code: number | null) => {
+      if (code === 0) {
+        resolveDone();
+      } else {
+        reject(new Error(`memdex tui exited with code ${code ?? 1}`));
+      }
+    });
+  });
 }
 
 export async function cmdTempSourceUpload(opts: CommandOptions): Promise<void> {

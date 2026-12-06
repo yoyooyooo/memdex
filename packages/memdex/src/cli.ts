@@ -12,6 +12,7 @@ import {
   cmdTempSourceCleanup,
   cmdTempSourceList,
   cmdTempSourceUpload,
+  cmdTui,
 } from "./commands";
 
 export function buildProgram(): Command {
@@ -35,12 +36,14 @@ Common agent paths:
   memdex init --repo . --create-notebook
   memdex ask --repo . "Where is retry/backfill documented?"
   memdex locate --repo . "invoice export retry command"
+  memdex tui --repo .
   memdex ask --repo-worktree main "question"
   memdex ask --repo . --yes "question"
 
 Command routing:
   ask      answer architecture/docs/status questions over the source set
   locate   find likely files or symbols and return local line refs
+  tui      open a human terminal surface for the bound NotebookLM notebook
   init     create .memdex/config.json and bind a NotebookLM notebook
   status   inspect local config, freshness, and recorded source state
   ensure   prewarm or refresh the index when policy allows
@@ -73,6 +76,21 @@ Command routing:
     .option("--json", "print machine-readable JSON")
     .option("--verbose", "include freshness metadata")
     .action((query, opts) => cmdLocate(query, opts));
+
+  program
+    .command("tui")
+    .description("open a human NotebookLM-backed terminal UI for a memdex repo")
+    .option("--repo <repo>", "project root", ".")
+    .option("--notebook <id>", "override .memdex/config.json notebooklm.notebook_id", "")
+    .option("--profile <name>", "forward profile to notebooklm as -p <profile>", "")
+    .option("--demo", "render fixture-backed TUI preview and exit")
+    .option("--smoke", "run real metadata/source smoke for the selected notebook")
+    .option("--no-cache", "disable ~/.memdex/tui preferences and TTL cache")
+    .option("--cache-ttl-seconds <seconds>", "TUI NotebookLM projection cache TTL", "120")
+    .option("--repo-refresh-seconds <seconds>", "TUI repo freshness polling interval; 0 disables polling", "30")
+    .option("--width <cols>", "demo/smoke render width", "")
+    .option("--height <rows>", "demo/smoke render height", "")
+    .action((opts) => cmdTui(opts));
 
   program
     .command("init")

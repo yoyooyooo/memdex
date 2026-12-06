@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildProgram } from "../src/cli";
 import { buildBundleSet, planBundleChunks, repomixBaseArgv } from "../src/chunking";
-import { cmdAsk } from "../src/commands";
+import { buildTuiArgv, cmdAsk, cmdTui } from "../src/commands";
 import { defaultConfig, MemdexError, repoLock, resetTestHooks, setTestHooks, writeJson, type RunResult } from "../src/common";
 import { askProvider } from "../src/retrieval";
 import { uploadBundleSet } from "../src/notebooklm";
@@ -43,10 +43,38 @@ describe("memdex ts cli", () => {
     expect(help).toContain("NotebookLM as a semantic locator");
     expect(help).toContain("ask");
     expect(help).toContain("locate");
+    expect(help).toContain("tui");
     expect(help).toContain("init");
     const program = buildProgram();
     expect(program.commands.find((command) => command.name() === "ask")?.helpInformation()).toContain("--repo-worktree <branch>");
     expect(program.commands.find((command) => command.name() === "locate")?.helpInformation()).toContain("--repo-worktree <branch>");
+    expect(program.commands.find((command) => command.name() === "tui")?.helpInformation()).toContain("--notebook <id>");
+  });
+
+  test("tui without notebook uses config and reports actionable missing config", async () => {
+    const repo = tempRepo();
+    try {
+      const error = await cmdTui({ repo }).catch((caught) => caught);
+
+      expect(error).toBeInstanceOf(MemdexError);
+      expect(error.message).toContain("project is not initialized");
+      expect(error.message).toContain("memdex init --repo");
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
+  test("tui launch args preserve repo scope for cache and configured notebook use", () => {
+    const repo = tempRepo();
+    try {
+      mkdirSync(join(repo, ".memdex"), { recursive: true });
+      writeJson(join(repo, ".memdex/config.json"), defaultConfig(repo, "nb-config"));
+
+      expect(buildTuiArgv({ repo })).toEqual(["--repo", repo, "--notebook", "nb-config"]);
+      expect(buildTuiArgv({ repo, repoRefreshSeconds: 10 })).toEqual(["--repo", repo, "--notebook", "nb-config", "--repo-refresh-seconds", "10"]);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   });
 
   test("ask can resolve a sibling main worktree for retrieval", async () => {
